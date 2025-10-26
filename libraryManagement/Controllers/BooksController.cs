@@ -28,8 +28,6 @@ public class BooksController: ControllerBase
     public async Task<IActionResult> GetBookByIdAsync(int id)
     {
         var book = await _bookService.GetBookByIdAsync(id);
-        if (book == null)
-            throw new NotFoundException($"Книга с Id {id} не найдена!");
 
         return Ok(book);
     }
@@ -62,11 +60,8 @@ public class BooksController: ControllerBase
         
         if (book.PublishedYear <= 0 || book.PublishedYear > DateTime.Now.Year)
             throw new BadRequestException("Год публикации введен некорректно!");
-
        
         var updatedBook = await _bookService.UpdateBookAsync(book.ToEntity(id));
-        if (updatedBook == null)
-            throw new NotFoundException($"Книга с Id {id} не найдена");
             
         return Ok(updatedBook);
     }
@@ -75,8 +70,6 @@ public class BooksController: ControllerBase
     public async Task<IActionResult> DeleteBookAsync(int id)
     {
         var result = await _bookService.DeleteBookAsync(id);
-        if (!result)
-            throw new NotFoundException($"Книга с Id {id} не найдена.");
 
         return NoContent();
     }

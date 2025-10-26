@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using libraryManagement.Data;
 using libraryManagement.Data.Initializers;
 using libraryManagement.Data.TemporaryStorage;
 using libraryManagement.Data.TemporaryStorage.Implementation;
@@ -7,12 +8,13 @@ using libraryManagement.Repositories;
 using libraryManagement.Repositories.Implementation;
 using libraryManagement.Services;
 using libraryManagement.Services.Implementation;
+using Microsoft.EntityFrameworkCore;
 
 namespace libraryManagement.Extensions;
 
 public static class DependencyInjectionExtensions
 {
-    public static void ConfigureServices(this IServiceCollection services)
+    public static void ConfigureServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddControllers()
             .AddJsonOptions(options =>
@@ -21,13 +23,9 @@ public static class DependencyInjectionExtensions
                 options.JsonSerializerOptions.WriteIndented = true;
             });
         services.Configure<RouteOptions>(options => { options.LowercaseUrls = true; });
-    
-        var authorStorage = new TemporaryStorage<Author>(InitializeData.InitializeAuthors());
-        var bookStorage = new TemporaryStorage<Book>(InitializeData.InitializeBooks());
 
-        services.AddSingleton<ITemporaryStorage<Author>>(authorStorage);
-        services.AddSingleton<ITemporaryStorage<Book>>(bookStorage);
-    
+        services.AddDbContext<LibraryDbContext>(options =>
+            options.UseSqlServer(configuration["MsSQLSettings:ConnectionString"]));
     
         services.AddScoped<IAuthorRepository, AuthorRepository>();
         services.AddScoped<IBookRepository, BookRepository>();

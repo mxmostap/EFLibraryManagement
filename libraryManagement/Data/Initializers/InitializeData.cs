@@ -12,15 +12,40 @@ public class InitializeData
             {
                 Id = 1,
                 Name = "Александр Пушкин",
-                DateOfBirth = new DateTime(1799, 6, 6),
-                BooksId = new List<int>{3}
+                DateOfBirth = new DateOnly(1799, 6, 6),
+                Books = new List<Book>
+                {
+                    new Book
+                    {
+                        Id = 3,
+                        Title = "Евгений Онегин",
+                        PublishedYear = 2015,
+                        AuthorId = 1
+                    }
+                }
             },
             new Author
             {
                 Id = 2,
                 Name = "Сергей Есенин",
-                DateOfBirth = new DateTime(1895, 10, 3),
-                BooksId = new List<int>{1, 2}
+                DateOfBirth = new DateOnly(1895, 10, 3),
+                Books = new List<Book>
+                {
+                    new Book
+                    {
+                        Id = 1,
+                        Title = "Письмо к женщине",
+                        PublishedYear = 2012,
+                        AuthorId = 2
+                    },
+                    new Book
+                    {
+                        Id = 2,
+                        Title = "Клен ты мой опавший",
+                        PublishedYear = 2017,
+                        AuthorId = 2
+                    }
+                }
             }
         };
         return authors;

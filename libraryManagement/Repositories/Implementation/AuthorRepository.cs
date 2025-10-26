@@ -1,35 +1,70 @@
+using libraryManagement.Data;
 using libraryManagement.Data.TemporaryStorage;
 using libraryManagement.Models.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace libraryManagement.Repositories.Implementation;
 
 public class AuthorRepository: IAuthorRepository
 {
-    private readonly ITemporaryStorage<Author> _storage;
-
-    public AuthorRepository(ITemporaryStorage<Author> storage)
+    private readonly LibraryDbContext _context;
+    
+    public AuthorRepository(LibraryDbContext context)
     {
-        _storage = storage;
+        _context = context;
     }
 
     public async Task<List<Author>> GetAllAuthorsAsync()
     {
-        var authors =await  _storage.GetAllAsync();
-        return authors;
+        return await _context.Authors
+            .Include(a => a.Books)
+            .AsNoTracking()
+            .ToListAsync();
     }
 
     public async Task<Author?> GetAuthorByIdAsync(int id)
-        => await _storage.GetByIdAsync(id);
+    {
+        return await _context.Authors
+            .Include(a => a.Books)
+            .FirstOrDefaultAsync(a => a.Id == id);
+    }
 
     public async Task<Author> AddAuthorAsync(Author author)
-        => await _storage.AddAsync(author);
+    {
+        _context.Authors.Add(author);
+        await _context.SaveChangesAsync();
+        return author;
+    }
     
     public async Task<Author?> UpdateAuthorAsync(Author author)
-        => await _storage.UpdateAsync(author);
-    
+    {
+        var existingAuthor = await _context.Authors
+            .FirstOrDefaultAsync(a => a.Id == author.Id);
+
+        if (existingAuthor == null)
+            return null;
+        
+        _context.Entry(existingAuthor).CurrentValues.SetValues(author);
+        await _context.SaveChangesAsync();
+        return existingAuthor;
+    }
+
     public async Task<bool> DeleteAuthorAsync(int id)
-        => await _storage.DeleteAsync(id);
+    {
+        var author = await _context.Authors
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (author == null)
+            return false;
+
+        _context.Authors.Remove(author);
+        await _context.SaveChangesAsync();
+        return true;
+    }
 
     public async Task<bool> AuthorExistsAsync(int id)
-        => await _storage.ExistsAsync(id);
+    {
+        return await _context.Authors
+            .AnyAsync(a => a.Id == id);
+    }
 }

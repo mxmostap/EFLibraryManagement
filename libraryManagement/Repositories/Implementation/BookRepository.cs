@@ -1,35 +1,70 @@
+using libraryManagement.Data;
 using libraryManagement.Data.TemporaryStorage;
 using libraryManagement.Models.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace libraryManagement.Repositories.Implementation;
 
 public class BookRepository: IBookRepository
 {
-    private readonly ITemporaryStorage<Book> _storage;
+    private readonly LibraryDbContext _context;
 
-    public BookRepository(ITemporaryStorage<Book> storage)
+    public BookRepository(LibraryDbContext context)
     {
-        _storage = storage;
+        _context = context;
     }
 
     public async Task<List<Book>> GetAllBooksAsync()
     {
-        var authors =await  _storage.GetAllAsync();
-        return authors;
+        return await _context.Books
+            .Include(b => b.Author)
+            .AsNoTracking()
+            .ToListAsync();
     }
 
     public async Task<Book?> GetBookByIdAsync(int id)
-        => await _storage.GetByIdAsync(id);
+    {
+        return await _context.Books
+            .Include(b => b.Author)
+            .FirstOrDefaultAsync(b => b.Id == id);
+    }
 
-    public async Task<Book> AddBookAsync(Book author)
-        => await _storage.AddAsync(author);
-    
-    public async Task<Book?> UpdateBookAsync(Book author)
-        => await _storage.UpdateAsync(author);
-    
+    public async Task<Book> AddBookAsync(Book book)
+    {
+        _context.Books.Add(book);
+        await _context.SaveChangesAsync();
+        return book;
+    }
+
+    public async Task<Book?> UpdateBookAsync(Book book)
+    {
+        var existingBook = await _context.Books
+            .FirstOrDefaultAsync(b => b.Id == book.Id);
+
+        if (existingBook == null)
+            return null;
+        
+        _context.Entry(existingBook).CurrentValues.SetValues(book);
+        await _context.SaveChangesAsync();
+        return existingBook;
+    }
+
     public async Task<bool> DeleteBookAsync(int id)
-        => await _storage.DeleteAsync(id);
+    {
+        var book = await _context.Books
+            .FirstOrDefaultAsync(b => b.Id == id);
 
-    public async Task<bool> BookExistsAsync(int id) 
-        => await _storage.ExistsAsync(id);
+        if (book == null)
+            return false;
+
+        _context.Books.Remove(book);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> BookExistsAsync(int id)
+    {
+        return await _context.Books
+            .AnyAsync(b => b.Id == id);
+    }
 }

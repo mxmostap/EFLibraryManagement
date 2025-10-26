@@ -11,7 +11,7 @@ public static class AuthorMappingExtensions
         {
             Name = dto.Name.Trim(),
             DateOfBirth = dto.DateOfBirth,
-            BooksId = dto.BooksId ?? new List<int>()
+            Books = GetBooks(dto.Books)
         };
     }
     
@@ -22,7 +22,12 @@ public static class AuthorMappingExtensions
             Id = id,
             Name = dto.Name.Trim(),
             DateOfBirth = dto.DateOfBirth,
-            BooksId = dto.BooksId ?? new List<int>()
+            Books = GetBooks(dto.Books)
         };
+    }
+
+    private static List<Book?> GetBooks(List<int> books)
+    {
+        return null;
     }
 }

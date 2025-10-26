@@ -1,4 +1,5 @@
 using libraryManagement.Models.Entities;
+using libraryManagement.Models.Exceptions;
 using libraryManagement.Repositories;
 
 
@@ -18,8 +19,14 @@ public class BookService: IBookService
     public async Task<List<Book>> GetAllBooksAsync() 
         => await _bookRepository.GetAllBooksAsync();
 
-    public async Task<Book?> GetBookByIdAsync(int id)
-        => await _bookRepository.GetBookByIdAsync(id);
+    public async Task<Book> GetBookByIdAsync(int id)
+    {
+        var book = await _bookRepository.GetBookByIdAsync(id);
+        if (book != null)
+            return book;
+        
+        throw new NotFoundException($"Книга с Id {id} не найдена!");
+    }
     
 
     public async Task<Book> AddBookAsync(Book book)
@@ -41,7 +48,7 @@ public class BookService: IBookService
             return await _bookRepository.UpdateBookAsync(book);
         }
 
-        return null;
+        throw new NotFoundException($"Книга с Id {book.Id} не найдена");
     }
 
     public async Task<bool> DeleteBookAsync(int id)
@@ -50,6 +57,6 @@ public class BookService: IBookService
         if (book != null)
             return await _bookRepository.DeleteBookAsync(id);
         
-        return false;
+        throw new NotFoundException($"Книга с Id {id} не найдена.");
     }
 }

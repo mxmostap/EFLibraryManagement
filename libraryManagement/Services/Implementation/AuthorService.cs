@@ -1,4 +1,5 @@
 using libraryManagement.Models.Entities;
+using libraryManagement.Models.Exceptions;
 using libraryManagement.Repositories;
 
 namespace libraryManagement.Services.Implementation;
@@ -18,13 +19,19 @@ public class AuthorService: IAuthorService
         => await _authorRepository.GetAllAuthorsAsync();
 
     public async Task<Author?> GetAuthorByIdAsync(int id)
-        => await _authorRepository.GetAuthorByIdAsync(id);
+    {
+        var author = await _authorRepository.GetAuthorByIdAsync(id);
+        if (author != null)
+            return author;
+        
+        throw new NotFoundException($"Автор с Id {id} не найден.");
+    }
 
     public async Task<Author> AddAuthorAsync(Author author)
     {
-        foreach (var bookId in author.BooksId)
+        foreach (var book in author.Books)
         {
-            if (!await _bookRepository.BookExistsAsync(bookId))
+            if (!await _bookRepository.BookExistsAsync(book.Id))
                 throw new ArgumentException("Книга с указанным ID не существует!");
         }
 
@@ -36,16 +43,16 @@ public class AuthorService: IAuthorService
         var existingAuthor = await _authorRepository.GetAuthorByIdAsync(author.Id);
         if (existingAuthor != null)
         {
-            foreach (var bookId in author.BooksId)
+            foreach (var book in author.Books)
             {
-                if (!await _bookRepository.BookExistsAsync(bookId))
+                if (!await _bookRepository.BookExistsAsync(book.Id))
                     throw new ArgumentException("Книга с указанным ID не существует!");
             }
 
             return await _authorRepository.UpdateAuthorAsync(author);
         }
 
-        return null;
+        throw new NotFoundException($"Автор с Id {author.Id} не найден.");
     }
 
     public async Task<bool> DeleteAuthorAsync(int id)
@@ -53,7 +60,7 @@ public class AuthorService: IAuthorService
         var author = await _authorRepository.GetAuthorByIdAsync(id);
         if (author != null)
             return await _authorRepository.DeleteAuthorAsync(id);
-        
-        return false;
+         
+        throw new NotFoundException($"Автор с Id {id} не найден.");
     }
 }

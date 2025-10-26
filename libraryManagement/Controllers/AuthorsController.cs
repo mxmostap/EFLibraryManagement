@@ -28,8 +28,6 @@ public class AuthorsController: ControllerBase
     public async Task<IActionResult> GetAuthorByIdAsync(int id)
     {
         var author = await _authorService.GetAuthorByIdAsync(id);
-        if (author == null)
-            throw new NotFoundException($"Автор с Id {id} не найден.");
 
         return Ok(author);
     }
@@ -58,8 +56,6 @@ public class AuthorsController: ControllerBase
             throw new BadRequestException("Имя автора не может быть пустым!");
 
         var updatedAuthor = await _authorService.UpdateAuthorAsync(author.ToEntity(id));
-        if (updatedAuthor == null)
-            throw new NotFoundException($"Автор с Id {id} не найден.");
 
         return Ok(updatedAuthor);
     }
@@ -68,8 +64,6 @@ public class AuthorsController: ControllerBase
     public async Task<IActionResult> DeleteAuthorAsync(int id)
     {
         var result = await _authorService.DeleteAuthorAsync(id);
-        if (!result)
-            throw new NotFoundException($"Автор с Id {id} не найден.");
 
         return NoContent();
     }

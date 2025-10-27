@@ -1,82 +1,92 @@
 using libraryManagement.Models.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace libraryManagement.Data.Initializers;
 
 public class InitializeData
 {
-    public static List<Author> InitializeAuthors()
+    public static async Task InitializeAuthorsAsync(LibraryDbContext context)
     {
-        var authors = new List<Author>
+        if (!await context.Authors.AnyAsync())
         {
-            new Author
+            var authors = new List<Author>
             {
-                Id = 1,
-                Name = "Александр Пушкин",
-                DateOfBirth = new DateOnly(1799, 6, 6),
-                Books = new List<Book>
+                new Author
                 {
-                    new Book
+                    Id = 1,
+                    Name = "Александр Пушкин",
+                    DateOfBirth = new DateOnly(1799, 6, 6),
+                    Books = new List<Book>
                     {
-                        Id = 3,
-                        Title = "Евгений Онегин",
-                        PublishedYear = 2015,
-                        AuthorId = 1
+                        new Book
+                        {
+                            Id = 3,
+                            Title = "Евгений Онегин",
+                            PublishedYear = 2015,
+                            AuthorId = 1
+                        }
+                    }
+                },
+                new Author
+                {
+                    Id = 2,
+                    Name = "Сергей Есенин",
+                    DateOfBirth = new DateOnly(1895, 10, 3),
+                    Books = new List<Book>
+                    {
+                        new Book
+                        {
+                            Id = 1,
+                            Title = "Письмо к женщине",
+                            PublishedYear = 2012,
+                            AuthorId = 2
+                        },
+                        new Book
+                        {
+                            Id = 2,
+                            Title = "Клен ты мой опавший",
+                            PublishedYear = 2017,
+                            AuthorId = 2
+                        }
                     }
                 }
-            },
-            new Author
-            {
-                Id = 2,
-                Name = "Сергей Есенин",
-                DateOfBirth = new DateOnly(1895, 10, 3),
-                Books = new List<Book>
-                {
-                    new Book
-                    {
-                        Id = 1,
-                        Title = "Письмо к женщине",
-                        PublishedYear = 2012,
-                        AuthorId = 2
-                    },
-                    new Book
-                    {
-                        Id = 2,
-                        Title = "Клен ты мой опавший",
-                        PublishedYear = 2017,
-                        AuthorId = 2
-                    }
-                }
-            }
-        };
-        return authors;
+            };
+            context.Authors.AddRange(authors);
+            context.SaveChanges();
+        }
     }
 
-    public static List<Book> InitializeBooks()
+    public static async Task InitializeBooksAsync(LibraryDbContext context)
     {
-        var books = new List<Book>
+        if (!await context.Books.AnyAsync())
         {
-            new Book
+            var books = new List<Book>
             {
-                Id = 1,
-                Title = "Письмо к женщине",
-                PublishedYear = 2012,
-                AuthorId = 2
-            },
-            new Book
-            {
-                Id = 2,
-                Title = "Клен ты мой опавший",
-                PublishedYear = 2017,
-                AuthorId = 2
-            },
-            new Book
-            {
-                Id = 3,
-                Title = "Евгений Онегин",
-                PublishedYear = 2015,
-                AuthorId = 1
-            },
-        };
-        return books;
+                new Book
+                {
+                    Id = 1,
+                    Title = "Письмо к женщине",
+                    PublishedYear = 2012,
+                    AuthorId = 2
+                },
+                new Book
+                {
+                    Id = 2,
+                    Title = "Клен ты мой опавший",
+                    PublishedYear = 2017,
+                    AuthorId = 2
+                },
+                new Book
+                {
+                    Id = 3,
+                    Title = "Евгений Онегин",
+                    PublishedYear = 2015,
+                    AuthorId = 1
+                },
+            };
+        
+            context.Books.AddRange(books);
+            context.SaveChanges();
+        }
     }
 }

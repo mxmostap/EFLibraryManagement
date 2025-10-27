@@ -5,3 +5,8 @@ obj/
 riderModule.iml
 /_ReSharper.Caches/
 /libraryManagement.sln.DotSettings.user
+*.db
+*.db-shm
+*.db-wal
+*.mdf
+*.ldf

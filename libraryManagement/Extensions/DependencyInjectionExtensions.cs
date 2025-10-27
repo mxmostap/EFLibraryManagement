@@ -9,6 +9,7 @@ using libraryManagement.Repositories.Implementation;
 using libraryManagement.Services;
 using libraryManagement.Services.Implementation;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
 
 namespace libraryManagement.Extensions;
 
@@ -25,8 +26,8 @@ public static class DependencyInjectionExtensions
         services.Configure<RouteOptions>(options => { options.LowercaseUrls = true; });
 
         services.AddDbContext<LibraryDbContext>(options =>
-            options.UseSqlServer(configuration["MsSQLSettings:ConnectionString"]));
-    
+            options.UseSqlite(configuration.GetConnectionString("DefaultConnection")));
+
         services.AddScoped<IAuthorRepository, AuthorRepository>();
         services.AddScoped<IBookRepository, BookRepository>();
 
@@ -36,19 +37,29 @@ public static class DependencyInjectionExtensions
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(options =>
         {
-            options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+            options.SwaggerDoc("v2", new Microsoft.OpenApi.Models.OpenApiInfo
             {
                 Title = "Library API",
-                Version = "v1",
+                Version = "v2",
                 Description = "Web API для управления библиотекой"
             });
         });
     }
 
-    public static void ConfigurePipeline(this WebApplication app)
+    public static async Task ConfigurePipeline(this WebApplication app)
     {
         app.UseGlobalErrorHandling();
-        
+
+        using (var scope = app.Services.CreateScope())
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
+
+            await dbContext.Database.MigrateAsync();
+
+            await InitializeData.InitializeAuthorsAsync(dbContext);
+            await InitializeData.InitializeBooksAsync(dbContext);
+        }
+
         if (app.Environment.IsDevelopment())
         {
             app.UseSwagger();

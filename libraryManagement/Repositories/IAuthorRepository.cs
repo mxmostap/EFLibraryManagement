@@ -10,4 +10,5 @@ public interface IAuthorRepository
     Task<Author?> UpdateAuthorAsync(Author author);
     Task<bool> DeleteAuthorAsync(int id);
     Task<bool> AuthorExistsAsync(int id);
+    Task<bool> AuthorExistsAsync(string name);
 }

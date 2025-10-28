@@ -1,3 +1,5 @@
+using libraryManagement.extensions.mapping;
+using libraryManagement.Models.DTOs;
 using libraryManagement.Models.Entities;
 using libraryManagement.Models.Exceptions;
 using libraryManagement.Repositories;
@@ -27,28 +29,27 @@ public class BookService: IBookService
         
         throw new NotFoundException($"Книга с Id {id} не найдена!");
     }
-    
 
-    public async Task<Book> AddBookAsync(Book book)
+    public async Task<Book> AddBookAsync(CreateBookDto bookDto)
     {
-        if (!await _authorRepository.AuthorExistsAsync(book.AuthorId))
+        if (!await _authorRepository.AuthorExistsAsync(bookDto.AuthorId))
             throw new ArgumentException("Автор с указанным ID не существует!");
 
-        return await _bookRepository.AddBookAsync(book);
+        return await _bookRepository.AddBookAsync(bookDto.ToEntity());
     }
     
-    public async Task<Book?> UpdateBookAsync(Book book)
+    public async Task<Book?> UpdateBookAsync(int id, CreateBookDto bookDto)
     {
-        var existingBook = await _bookRepository.GetBookByIdAsync(book.Id);
+        var existingBook = await _bookRepository.GetBookByIdAsync(id);
         if (existingBook != null)
         {
-            if (!await _authorRepository.AuthorExistsAsync(book.AuthorId))
+            if (!await _authorRepository.AuthorExistsAsync(bookDto.AuthorId))
                 throw new ArgumentException("Автор с указанным ID не существует!");
 
-            return await _bookRepository.UpdateBookAsync(book);
+            return await _bookRepository.UpdateBookAsync(bookDto.ToEntity());
         }
 
-        throw new NotFoundException($"Книга с Id {book.Id} не найдена");
+        throw new NotFoundException($"Книга с Id {id} не найдена");
     }
 
     public async Task<bool> DeleteBookAsync(int id)

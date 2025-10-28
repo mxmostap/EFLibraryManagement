@@ -1,15 +1,11 @@
 using System.Text.Json.Serialization;
 using libraryManagement.Data;
 using libraryManagement.Data.Initializers;
-using libraryManagement.Data.TemporaryStorage;
-using libraryManagement.Data.TemporaryStorage.Implementation;
-using libraryManagement.Models.Entities;
 using libraryManagement.Repositories;
 using libraryManagement.Repositories.Implementation;
 using libraryManagement.Services;
 using libraryManagement.Services.Implementation;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
 
 namespace libraryManagement.Extensions;
 

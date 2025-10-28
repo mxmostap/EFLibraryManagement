@@ -33,35 +33,21 @@ public class BooksController: ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateBookAsync([FromBody] CreateBookDto book)
+    public async Task<IActionResult> CreateBookAsync([FromBody] CreateBookDto bookDto)
     {
-        if (book == null)
-            throw new BadRequestException("Данные книги не могут быть пустыми!");
-
-        if (string.IsNullOrWhiteSpace(book.Title))
-            throw new BadRequestException("Название книги не может быть пустым!");
-
-        if (book.PublishedYear <= 0 || book.PublishedYear > DateTime.Now.Year)
-            throw new BadRequestException("Год публикации введен некорректно!");
+        InputDtoValidation(bookDto);
         
-        var createdBook = await _bookService.AddBookAsync(book.ToEntity());
+        var createdBook = await _bookService.AddBookAsync(bookDto);
         
         return CreatedAtRoute("GetBook", new {id = createdBook.Id}, createdBook);
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateBookAsync(int id, [FromBody] CreateBookDto book)
+    public async Task<IActionResult> UpdateBookAsync(int id, [FromBody] CreateBookDto bookDto)
     {
-        if (book == null)
-            throw new BadRequestException("Данные книги не могут быть пустыми!");
-
-        if (string.IsNullOrWhiteSpace(book.Title))
-            throw new BadRequestException("Название книги не может быть пустым!");
-        
-        if (book.PublishedYear <= 0 || book.PublishedYear > DateTime.Now.Year)
-            throw new BadRequestException("Год публикации введен некорректно!");
+        InputDtoValidation(bookDto);
        
-        var updatedBook = await _bookService.UpdateBookAsync(book.ToEntity(id));
+        var updatedBook = await _bookService.UpdateBookAsync(id, bookDto);
             
         return Ok(updatedBook);
     }
@@ -72,5 +58,17 @@ public class BooksController: ControllerBase
         var result = await _bookService.DeleteBookAsync(id);
 
         return NoContent();
+    }
+
+    private void InputDtoValidation(CreateBookDto bookDto)
+    {
+        if (bookDto == null)
+            throw new BadRequestException("Данные книги не могут быть пустыми!");
+
+        if (string.IsNullOrWhiteSpace(bookDto.Title))
+            throw new BadRequestException("Название книги не может быть пустым!");
+        
+        if (bookDto.PublishedYear <= 0 || bookDto.PublishedYear > DateTime.Now.Year)
+            throw new BadRequestException("Год публикации введен некорректно!");
     }
 }

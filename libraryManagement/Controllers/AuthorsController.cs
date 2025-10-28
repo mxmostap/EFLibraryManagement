@@ -33,29 +33,21 @@ public class AuthorsController: ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateAuthorAsync([FromBody] CreateAuthorDto author)
+    public async Task<IActionResult> CreateAuthorAsync([FromBody] CreateAuthorDto authorDto)
     {
-        if (author == null)
-            throw new BadRequestException("Данные автора не могут быть пустыми!");
+        InputDtoValidation(authorDto);
         
-        if (string.IsNullOrWhiteSpace(author.Name))
-            throw new BadRequestException("Имя автора не может быть пустым!");
-
-        var createdAuthor = await _authorService.AddAuthorAsync(author.ToEntity());
+        var createdAuthor = await _authorService.AddAuthorAsync(authorDto);
         
         return CreatedAtRoute("GetAuthor", new {id = createdAuthor.Id }, createdAuthor);
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateAuthorAsync(int id, [FromBody] CreateAuthorDto author)
+    public async Task<IActionResult> UpdateAuthorAsync(int id, [FromBody] CreateAuthorDto authorDto)
     {
-        if (author == null)
-            throw new BadRequestException("Данные автора не могут быть пустыми!");
-        
-        if (string.IsNullOrWhiteSpace(author.Name))
-            throw new BadRequestException("Имя автора не может быть пустым!");
+        InputDtoValidation(authorDto);
 
-        var updatedAuthor = await _authorService.UpdateAuthorAsync(author.ToEntity(id));
+        var updatedAuthor = await _authorService.UpdateAuthorAsync(id, authorDto);
 
         return Ok(updatedAuthor);
     }
@@ -66,5 +58,17 @@ public class AuthorsController: ControllerBase
         var result = await _authorService.DeleteAuthorAsync(id);
 
         return NoContent();
+    }
+
+    private void InputDtoValidation(CreateAuthorDto authorDto)
+    {
+        if (authorDto == null)
+            throw new BadRequestException("Данные автора не могут быть пустыми!");
+        
+        if (string.IsNullOrWhiteSpace(authorDto.Name))
+            throw new BadRequestException("Имя автора не может быть пустым!");
+        
+        if (authorDto.DateOfBirth.Year > DateOnly.FromDateTime(DateTime.Now).Year - 10)
+            throw new BusinessException("Автор не может быть моложе 10 лет");
     }
 }

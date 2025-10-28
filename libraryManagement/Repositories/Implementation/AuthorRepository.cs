@@ -1,5 +1,4 @@
 using libraryManagement.Data;
-using libraryManagement.Data.TemporaryStorage;
 using libraryManagement.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -66,5 +65,11 @@ public class AuthorRepository: IAuthorRepository
     {
         return await _context.Authors
             .AnyAsync(a => a.Id == id);
+    }
+    
+    public async Task<bool> AuthorExistsAsync(string name)
+    {
+        return await _context.Authors
+            .AnyAsync(a => a.Name == name);
     }
 }

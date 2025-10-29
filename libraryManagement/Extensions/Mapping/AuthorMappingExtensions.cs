@@ -1,7 +1,7 @@
 using libraryManagement.Models.DTOs;
 using libraryManagement.Models.Entities;
 
-namespace libraryManagement.extensions.mapping;
+namespace libraryManagement.Extensions.Mapping;
 
 public static class AuthorMappingExtensions
 {
@@ -24,8 +24,25 @@ public static class AuthorMappingExtensions
         };
     }
 
-    private static List<Book?> GetBooks(List<int> books)
+    public static GetAuthorDto ToDto(this Author author)
     {
-        return null;
+        return new GetAuthorDto
+        {
+            Id = author.Id,
+            Name = author.Name,
+            DateOfBirth = author.DateOfBirth
+        };
+    }
+
+    public static List<GetAuthorDto> ToDtos(this List<Author> authors)
+        => authors.Select(a => a.ToDto()).ToList();
+    
+    public static GetAuthorBooksDto ToGetAuthorBooksDto(this Author author)
+    {
+        return new GetAuthorBooksDto
+        {
+            Name = author.Name,
+            Books = author.Books.ToBookDtos()
+        };
     }
 }

@@ -1,4 +1,4 @@
-using libraryManagement.extensions.mapping;
+using libraryManagement.Extensions.Mapping;
 using libraryManagement.Models.DTOs;
 using libraryManagement.Models.Entities;
 using libraryManagement.Models.Exceptions;
@@ -18,14 +18,29 @@ public class BookService: IBookService
         _authorRepository = authorService;
     }
 
-    public async Task<List<Book>> GetAllBooksAsync() 
-        => await _bookRepository.GetAllBooksAsync();
+    public async Task<List<GetBookDto>> GetAllBooksAsync()
+    {
+        var books = await _bookRepository.GetAllBooksAsync();
+        return books.ToDtos();
+    }
 
-    public async Task<Book> GetBookByIdAsync(int id)
+    public async Task<List<GetBookDto>> GetBooksPublishedAfterYearAsync(int year)
+    {
+        if (year > DateTime.Now.Year)
+            throw new BusinessException("Такой год ещё не наступил");
+        
+        var books = await _bookRepository.GetBooksPublishedAfterYearAsync(year);
+        if (books.Count == 0)
+            throw new NotFoundException($"Нет книг, опубликованных после {year} года");
+
+        return books.ToDtos();
+    }
+
+    public async Task<GetBookDto> GetBookByIdAsync(int id)
     {
         var book = await _bookRepository.GetBookByIdAsync(id);
         if (book != null)
-            return book;
+            return book.ToDto();
         
         throw new NotFoundException($"Книга с Id {id} не найдена!");
     }

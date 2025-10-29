@@ -1,4 +1,4 @@
-using libraryManagement.extensions.mapping;
+using libraryManagement.Extensions.Mapping;
 using libraryManagement.Models.DTOs;
 using libraryManagement.Models.Exceptions;
 using libraryManagement.Services;
@@ -21,6 +21,15 @@ public class AuthorsController: ControllerBase
     public async Task<IActionResult> GetAllAuthorsAsync()
     {
         var authors = await _authorService.GetAllAuthorsAsync();
+        
+        return Ok(authors);
+    }
+
+    [HttpGet("search/{name}")]
+    public async Task<IActionResult> SearchAuthors(string name)
+    {
+        var authors = await _authorService.SearchAuthorsAsync(name);
+
         return Ok(authors);
     }
 
@@ -28,6 +37,14 @@ public class AuthorsController: ControllerBase
     public async Task<IActionResult> GetAuthorByIdAsync(int id)
     {
         var author = await _authorService.GetAuthorByIdAsync(id);
+
+        return Ok(author);
+    }
+
+    [HttpGet("author/books/{id:int}")]
+    public async Task<IActionResult> GetAuthorBooksAsync(int id)
+    {
+        var author = await _authorService.GetAuthorBooksAsync(id);
 
         return Ok(author);
     }

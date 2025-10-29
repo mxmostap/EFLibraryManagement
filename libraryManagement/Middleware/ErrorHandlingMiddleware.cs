@@ -72,7 +72,10 @@ public class ErrorHandlingMiddleware
                 (StatusCodes.Status400BadRequest, "Некорректный запрос", ex.Message),
             
             ArgumentException ex =>
-                (StatusCodes.Status404NotFound, "Запись не существует", ex.Message)
+                (StatusCodes.Status404NotFound, "Запись не существует", ex.Message),
+            
+            BusinessException ex =>
+                (StatusCodes.Status400BadRequest, "Нарушение бизнес-логики", ex.Message)
         };
     }
 }

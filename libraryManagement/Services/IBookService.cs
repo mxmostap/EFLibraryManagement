@@ -5,8 +5,9 @@ namespace libraryManagement.Services;
 
 public interface IBookService
 {
-    Task<List<Book>> GetAllBooksAsync();
-    Task<Book> GetBookByIdAsync(int id);
+    Task<List<GetBookDto>> GetAllBooksAsync();
+    Task<List<GetBookDto>> GetBooksPublishedAfterYearAsync(int year);
+    Task<GetBookDto> GetBookByIdAsync(int id);
     Task<Book> AddBookAsync(CreateBookDto bookDto);
     Task<Book?> UpdateBookAsync(int id, CreateBookDto bookDto);
     Task<bool> DeleteBookAsync(int id);

@@ -1,3 +1,4 @@
+using libraryManagement.Models.DTOs;
 using libraryManagement.Models.Entities;
 
 namespace libraryManagement.Repositories;
@@ -5,6 +6,7 @@ namespace libraryManagement.Repositories;
 public interface IBookRepository
 {
     Task<List<Book>> GetAllBooksAsync();
+    Task<List<Book>> GetBooksPublishedAfterYearAsync(int year);
     Task<Book?> GetBookByIdAsync(int id);
     Task<Book> AddBookAsync(Book book);
     Task<Book?> UpdateBookAsync(Book book);

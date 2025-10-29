@@ -27,6 +27,13 @@ public class AuthorRepository: IAuthorRepository
             .Include(a => a.Books)
             .FirstOrDefaultAsync(a => a.Id == id);
     }
+    
+    public async Task<List<Author>> SearchAuthorsAsync(string name)
+    {
+        return await _context.Authors
+            .Where(a => a.Name.StartsWith(name))
+            .ToListAsync();
+    }
 
     public async Task<Author> AddAuthorAsync(Author author)
     {

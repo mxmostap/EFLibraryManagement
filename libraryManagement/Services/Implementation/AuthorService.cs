@@ -1,4 +1,4 @@
-using libraryManagement.extensions.mapping;
+using libraryManagement.Extensions.Mapping;
 using libraryManagement.Models.DTOs;
 using libraryManagement.Models.Entities;
 using libraryManagement.Models.Exceptions;
@@ -17,16 +17,40 @@ public class AuthorService: IAuthorService
         _bookRepository = bookRepository;
     }
 
-    public async Task<List<Author>> GetAllAuthorsAsync()
-        => await _authorRepository.GetAllAuthorsAsync();
+    public async Task<List<GetAuthorDto>> GetAllAuthorsAsync()
+    {
+        var authors = await _authorRepository.GetAllAuthorsAsync();
+        if (!authors.Any())
+            throw new NotFoundException("Нет данных ни об одном авторе");
+        return authors.ToDtos();
+    }
+        
 
-    public async Task<Author?> GetAuthorByIdAsync(int id)
+    public async Task<GetAuthorDto?> GetAuthorByIdAsync(int id)
     {
         var author = await _authorRepository.GetAuthorByIdAsync(id);
         if (author != null)
-            return author;
+            return author.ToDto();
         
         throw new NotFoundException($"Автор с Id {id} не найден.");
+    }
+
+    public async Task<GetAuthorBooksDto> GetAuthorBooksAsync(int id)
+    {
+        var author = await _authorRepository.GetAuthorByIdAsync(id);
+        if (author != null)
+            return author.ToGetAuthorBooksDto();
+        
+        throw new NotFoundException($"Автор с Id {id} не найден.");
+    }
+
+    public async Task<List<GetAuthorDto>> SearchAuthorsAsync(string name)
+    {
+        var authors = await _authorRepository.SearchAuthorsAsync(name);
+        if (!authors.Any())
+            throw new NotFoundException("Поиск не дал результатов");
+        
+        return authors.ToDtos();
     }
 
     public async Task<Author> AddAuthorAsync(CreateAuthorDto authorDto)

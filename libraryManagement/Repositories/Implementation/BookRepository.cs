@@ -21,6 +21,15 @@ public class BookRepository: IBookRepository
             .ToListAsync();
     }
 
+    public async Task<List<Book>> GetBooksPublishedAfterYearAsync(int year)
+    {
+        return await _context.Books
+            .Where(b => b.PublishedYear > year)
+            .Include(b => b.Author)
+            .OrderByDescending(b => b.PublishedYear)
+            .ToListAsync();
+    }
+
     public async Task<Book?> GetBookByIdAsync(int id)
     {
         return await _context.Books

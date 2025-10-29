@@ -1,4 +1,3 @@
-using libraryManagement.extensions.mapping;
 using libraryManagement.Models.DTOs;
 using libraryManagement.Models.Exceptions;
 using libraryManagement.Services;
@@ -21,6 +20,14 @@ public class BooksController: ControllerBase
     public async Task<IActionResult> GetAllBooksAsync()
     {
         var books = await _bookService.GetAllBooksAsync();
+        return Ok(books);
+    }
+
+    [HttpGet("published-after/{year}")]
+    public async Task<IActionResult> GetBooksPublishedAfter(int year)
+    {
+        var books = await _bookService.GetBooksPublishedAfterYearAsync(year);
+
         return Ok(books);
     }
 
